@@ -1,0 +1,230 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.37.0.
+--
+-- see: https://github.com/sol/hpack
+
+name:           assetsrv
+version:        0.1.0.0
+description:    Please see the README on GitHub at <https://github.com/hugdro/assetsrv#readme>
+homepage:       https://github.com/hugdro/assetsrv#readme
+bug-reports:    https://github.com/hugdro/assetsrv/issues
+author:         Hugo DesRosiers
+maintainer:     hugo.desrosiers@boardingcities.com
+copyright:      None.
+license:        BSD3
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    README.md
+    CHANGELOG.md
+
+source-repository head
+  type: git
+  location: https://github.com/hugdro/assetsrv
+
+library
+  exposed-modules:
+      Api.Handlers
+      Api.RequestTypes
+      Api.ResponseTypes
+      Api.Serve
+      Api.Session
+      Api.Types
+      Assets.S3Ops
+      Assets.Storage
+      Assets.Types
+      Commands
+      Commands.Help
+      Commands.Server
+      Commands.Version
+      DB.Connect
+      DB.Opers
+      HttpSup.CorsPolicy
+      HttpSup.JWT
+      MainLogic
+      Options
+      Options.Cli
+      Options.ConfFile
+      Options.Runtime
+      Routing.ClientH
+      Routing.ClientR
+      Routing.TopDefs
+      Routing.TopHandlers
+  other-modules:
+      Paths_assetsrv
+  hs-source-dirs:
+      src
+  default-extensions:
+      OverloadedStrings
+      DuplicateRecordFields
+      OverloadedRecordDot
+  ghc-options: -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+  build-depends:
+      aeson
+    , base >=4.7 && <5
+    , base64-bytestring
+    , bytestring
+    , case-insensitive
+    , conduit
+    , conduit-extra
+    , containers
+    , directory
+    , exceptions
+    , filepath
+    , gitrev
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , http-client
+    , http-client-tls
+    , http-conduit
+    , http-media
+    , http-types
+    , jose
+    , lens
+    , minio-hs
+    , mtl
+    , optparse-applicative
+    , postgresql-binary
+    , scientific
+    , servant
+    , servant-auth
+    , servant-auth-server
+    , servant-client
+    , servant-multipart
+    , servant-server
+    , streaming-commons
+    , text
+    , time
+    , unix
+    , unliftio
+    , uuid
+    , vector
+    , wai
+    , wai-cors
+    , wai-extra
+    , warp
+    , yaml
+  default-language: Haskell2010
+
+executable assetsrv
+  main-is: Main.hs
+  other-modules:
+      Paths_assetsrv
+  hs-source-dirs:
+      app
+  default-extensions:
+      OverloadedStrings
+      DuplicateRecordFields
+      OverloadedRecordDot
+  ghc-options: -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , assetsrv
+    , base >=4.7 && <5
+    , base64-bytestring
+    , bytestring
+    , case-insensitive
+    , conduit
+    , conduit-extra
+    , containers
+    , directory
+    , exceptions
+    , filepath
+    , gitrev
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , http-client
+    , http-client-tls
+    , http-conduit
+    , http-media
+    , http-types
+    , jose
+    , lens
+    , minio-hs
+    , mtl
+    , optparse-applicative
+    , postgresql-binary
+    , scientific
+    , servant
+    , servant-auth
+    , servant-auth-server
+    , servant-client
+    , servant-multipart
+    , servant-server
+    , streaming-commons
+    , text
+    , time
+    , unix
+    , unliftio
+    , uuid
+    , vector
+    , wai
+    , wai-cors
+    , wai-extra
+    , warp
+    , yaml
+  default-language: Haskell2010
+
+test-suite assetsrv-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Paths_assetsrv
+  hs-source-dirs:
+      test
+  default-extensions:
+      OverloadedStrings
+      DuplicateRecordFields
+      OverloadedRecordDot
+  ghc-options: -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      aeson
+    , assetsrv
+    , base >=4.7 && <5
+    , base64-bytestring
+    , bytestring
+    , case-insensitive
+    , conduit
+    , conduit-extra
+    , containers
+    , directory
+    , exceptions
+    , filepath
+    , gitrev
+    , hasql
+    , hasql-pool
+    , hasql-th
+    , http-client
+    , http-client-tls
+    , http-conduit
+    , http-media
+    , http-types
+    , jose
+    , lens
+    , minio-hs
+    , mtl
+    , optparse-applicative
+    , postgresql-binary
+    , scientific
+    , servant
+    , servant-auth
+    , servant-auth-server
+    , servant-client
+    , servant-multipart
+    , servant-server
+    , streaming-commons
+    , text
+    , time
+    , unix
+    , unliftio
+    , uuid
+    , vector
+    , wai
+    , wai-cors
+    , wai-extra
+    , warp
+    , yaml
+  default-language: Haskell2010
