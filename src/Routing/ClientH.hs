@@ -51,43 +51,11 @@ loginHandler form = do
   -- TODO: check for u/p validity, if so return new Session, otherwise throw error:
   Sess.loginUser form
 
-  {-
-  fakeClient <- liftIO fakeClientInfo
-  pure . Rr.AuthenticatedLR $ SessionItems {
-      sessionCtxt = fakeClient
-      , jwt = "fake-jwt"
-    }
-
-    -- Session.loginUser form
-    --  LoginResult {
-      context = (ClientInfo 1 <time>)
-      , jwt = (decodeUtf8 . LBS.toStrict $ "<fake-jwt>")
-    --
-
-    let
-      mbRez = Nothing
-    case mbRez of
-      Nothing -> throwError UnauthorizedAE
-                    -- $ "Invalid login credentials for : " <> DT.unpack form.username
-      Just aResult -> pure aResult
-  -}
-
 
 helpHandler :: Maybe Text -> AIServerApp Html
 helpHandler mbFilter = do
   liftIO $ putStrLn $ "@[helpHandler] filter: " <> show mbFilter
   pure . Html $ "<html><head><title>HELP!</title></head><body>HELP</body></html>"
-
-
-{- Old stuff:
-getRequestHandler :: AuthResult ClientInfo -> String -> AIServerApp Rr.ReplyClientRequest
-getRequestHandler authResult pageUrl = do
-  authCtxt <- fromAuthResult authResult
-  -- Getting here means the authResult is valid.
-  pure $ Rr.ReplyClientRequest "OK"
-
--}
-
 
 
 fromAuthResult :: AuthResult a -> AIServerApp a
@@ -101,6 +69,7 @@ privateHandlers :: AuthResult ClientInfo -> ToServant Cr.PrivateRoutes (AsServer
 privateHandlers authResult = genericServerT $ Cr.PrivateRoutes {
     client = clientHandlers authResult
   , asset = assetHandlers authResult
+  , file = fileHandlers authResult
   , storage = storageHandlers authResult
   }
 
@@ -154,6 +123,30 @@ getAssetHandler authResult assetId mbP = do
         Right (contentType, assetData) -> do
           liftIO $ putStrLn $ "@[getAssetHandler] assetId: " <> show assetId <> " p: " <> show mbP
           pure $ addHeader contentType (Lbs.toStrict assetData)
+
+
+-- Files:
+fileHandlers :: AuthResult ClientInfo -> ToServant Cr.FileRoutes (AsServerT AIServerApp)
+fileHandlers authResult = genericServerT $ Cr.FileRoutes {
+    getFile = getFileHandler authResult
+  }
+
+getFileHandler :: AuthResult ClientInfo -> [Text] -> AIServerApp (Headers '[Header "Content-Type" Text] ByteString)
+getFileHandler authResult filePath = do
+  appEnv <- Gm.ask
+  case appEnv.s3Storage_Ctxt of
+    Nothing -> do
+      liftIO $ putStrLn "@[getFileHandler] s3Storage_Ctxt is not set"
+      throwError . InternalErrorAE $ pack "@[getFileHandler] s3Storage_Ctxt is not set"
+    Just s3Conn -> do
+      rezA <- liftIO $ DbA.getFile s3Conn filePath
+      case rezA of
+        Left err -> do
+          liftIO $ putStrLn $ "@[getFileHandler] getFile err: " <> err
+          throwError . InternalErrorAE $ pack err
+        Right (contentType, fileData) -> do
+          liftIO $ putStrLn $ "@[getFileHandler] filePath: " <> show filePath 
+          pure $ addHeader contentType (Lbs.toStrict fileData)
 
 
 -- Storage:

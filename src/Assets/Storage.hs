@@ -119,3 +119,16 @@ getAsset pgPool s3Conn assetId = do
           pure . Left $ "@[getAsset] getStream err: " <> show err
         Right lbs ->
           pure $ Right (contentType, lbs)
+
+getFile :: S3Conn -> [Text] -> IO (Either String (Text, Lbs.ByteString))
+getFile s3Conn pathElements =
+  let
+    locator = T.intercalate "/" pathElements
+  in do
+  rezB <- Ops.getStream s3Conn locator
+  case rezB of
+    Left err ->
+      pure . Left $ "@[getAsset] getStream err: " <> show err
+    Right lbs ->
+      pure $ Right ("image/jpeg", lbs)
+

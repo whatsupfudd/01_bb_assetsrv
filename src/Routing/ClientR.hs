@@ -13,7 +13,7 @@ import GHC.Generics (Generic)
 
 import Servant.API.Generic
 import Servant.API (JSON, PlainText, ReqBody, Get, Post, Delete, OctetStream
-          , (:>), Capture, QueryParam,QueryParam', Optional, Raw, Header, Headers)
+          , (:>), Capture, QueryParam,QueryParam', Optional, Raw, Header, Headers, CaptureAll)
 import Servant.Auth.Server (Auth, JWT, BasicAuth)
 
 import Api.Types (ClientInfo, Html)
@@ -32,6 +32,7 @@ data PublicRoutes route = PublicRoutes {
 data PrivateRoutes route = PrivateRoutes {
   client :: route :- "client" :> ToServantApi ClientRoutes
   , asset :: route :- "asset" :> ToServantApi AssetRoutes
+  , file :: route :- "file" :> ToServantApi FileRoutes
   , storage :: route :- "storage" :> ToServantApi StorageRoutes
   }
   deriving (Generic)
@@ -47,6 +48,11 @@ data ClientRoutes route = ClientRoutes {
 
 newtype AssetRoutes route = AssetRoutes {
   getAsset :: route :-  Capture "assetId" UUID :> QueryParam' '[Optional] "p" Text :> Get '[OctetStream] (Headers '[Header "Content-Type" Text] ByteString)
+  }
+  deriving (Generic)
+
+newtype FileRoutes route = FileRoutes {
+  getFile :: route :-  CaptureAll "filePath" Text :> Get '[OctetStream] (Headers '[Header "Content-Type" Text] ByteString)
   }
   deriving (Generic)
 
