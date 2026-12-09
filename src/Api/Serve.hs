@@ -42,6 +42,8 @@ import qualified Assets.S3Ops as S3
 import Assets.Types (S3Config (..))
 import qualified Options.Runtime as Rt
 import Api.Types
+import Assets.AdminDelivery (adminDelivery)
+import System.Environment (lookupEnv)
 
 
 -- Root handling definition:
@@ -69,7 +71,7 @@ launchServant rtOpts pgPool = do
     -- For file upload support, will be used later:
     multipartOpts :: MultipartOptions Tmp
     multipartOpts = (defaultMultipartOptions (Proxy :: Proxy Tmp)) {
-        generalOptions = setMaxRequestFilesSize 50000000 
+        generalOptions = setMaxRequestFilesSize 50000000
             $ setMaxRequestFileSize 50000000
             $ setMaxRequestKeyLength 1024 defaultParseRequestBodyOptions
       }
@@ -99,7 +101,8 @@ launchServant rtOpts pgPool = do
       putStrLn $ "@[serveApi] using s3, host: " <> maybe "<error!>" (unpack . S3.host) rtOpts.s3store <> ", bucket: " <> show aConn.bucketCn
 
   putStrLn $ "@[serveApi] listening on port " <> show rtOpts.serverPort <> "."
-  pure $ middlewares $ serveWithContext endpointsProxy apiContext server
+  -- Admin is always enabled:
+  pure $ middlewares $ adminDelivery True appEnv $ serveWithContext endpointsProxy apiContext server
 
 
 -- Manages the application environment and projects to the Handler after a request processing. It is invoked for each request.
